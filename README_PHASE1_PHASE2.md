@@ -10,7 +10,7 @@ This package preserves the original static website and adds:
 - category price/availability filters
 - recently viewed tracking
 - WhatsApp cart checkout with customer details
-- shipping calculation (₹50 under ₹499; free at/above ₹499)
+- shipping calculation (₹99 under ₹799; free at/above ₹799)
 - product badges / optional MRP support
 - Gift Finder navigation and lightweight recommendation flow
 

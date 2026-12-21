@@ -1,0 +1,60 @@
+/* Seasonal illustration and lightweight motion for the homepage. */
+.holiday-hero{position:relative;isolation:isolate}
+.holiday-decoration{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+/* Four independently swinging bells on each side, hung at staggered heights. */
+.holiday-bells{position:absolute;top:0;width:clamp(114px,12vw,176px);height:auto;z-index:2;overflow:visible;filter:drop-shadow(0 3px 3px #10282066)}
+.bells-left{left:clamp(8px,1.3vw,24px)}
+.bells-right{right:clamp(8px,1.3vw,24px)}
+.bell-swing{transform-origin:0px 0px;transform-box:view-box;animation:bell-sway 2.6s ease-in-out infinite}
+.bell-two{animation-delay:-.75s;animation-duration:3s}.bell-three{animation-delay:-1.4s;animation-duration:2.8s}.bell-four{animation-delay:-2.1s;animation-duration:3.4s}
+@keyframes bell-sway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.holiday-sparkle{transform-box:fill-box;transform-origin:center;animation:holiday-twinkle 2.8s ease-in-out infinite}
+@keyframes holiday-twinkle{0%,100%{opacity:.3;transform:scale(.78)}50%{opacity:1;transform:scale(1.1)}}
+.holiday-hero .hero-message{padding-top:100px}
+.santa-track{position:absolute;inset:0;overflow:hidden;z-index:1;--flight-low:68%;--flight-high:7%;--sleigh-width:clamp(215px,26vw,370px)}
+.santa-flight{display:block;position:absolute;left:0;top:0;width:var(--sleigh-width);height:auto;animation:santa-flight-path 15s linear infinite;will-change:transform,top;filter:drop-shadow(0 4px 4px #0006)}
+@keyframes santa-flight-path{
+  0%{top:var(--flight-low);transform:translateX(calc(-100% - 18px)) rotate(-7deg)}
+  15%{top:56%;transform:translateX(1vw) rotate(-8deg)}
+  52%{top:26%;transform:translateX(50vw) rotate(-6deg)}
+  78%,100%{top:var(--flight-high);transform:translateX(calc(100vw + 25px)) rotate(-8deg)}
+}
+.flight-bob{animation:flight-bob 1.7s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes flight-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.deer-leg{animation:deer-kick .72s ease-in-out infinite;transform-origin:center top;transform-box:fill-box}
+.deer-leg.rear{animation-delay:-.36s}
+@keyframes deer-kick{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(17deg)}}
+.santa-gift-arm{animation:santa-wave 1.4s ease-in-out infinite;transform-origin:105px 60px;transform-box:view-box}
+@keyframes santa-wave{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-22deg)}}
+.gift-drop-layer{position:absolute;inset:0;pointer-events:none}
+.flying-gift{position:absolute;width:var(--box-size,26px);height:var(--box-size,26px);overflow:visible;filter:drop-shadow(0 2px 2px #0004);animation:gift-toss 2.4s cubic-bezier(.27,.14,.68,.72) forwards;transform-origin:center;will-change:transform,opacity}
+@keyframes gift-toss{
+  0%{opacity:0;transform:translate3d(0,0,0) rotate(-12deg) scale(.75)}
+  9%{opacity:1;transform:translate3d(-14px,-19px,0) rotate(10deg) scale(1)}
+  40%{opacity:1;transform:translate3d(var(--drift),42px,0) rotate(65deg)}
+  86%{opacity:.95}
+  100%{opacity:0;transform:translate3d(calc(var(--drift) * 1.45),var(--fall-distance),0) rotate(160deg) scale(.9)}
+}
+.holiday-snow{position:fixed;inset:0;z-index:1100;overflow:hidden;pointer-events:none;contain:strict}
+.snow-flake{position:absolute;top:-18px;left:var(--left);width:var(--size);height:var(--size);color:#fffaf0;opacity:var(--opacity);filter:drop-shadow(0 0 1px #526f7999);animation:snow-fall var(--duration) linear var(--delay) infinite;will-change:transform}
+.snow-flake.dot{border-radius:50%;background:currentColor;box-shadow:0 0 2px #536f7b50}
+.snow-flake.crystal{font-size:calc(var(--size)*1.3);line-height:1;text-align:center}
+@keyframes snow-fall{0%{transform:translate3d(0,-12px,0) rotate(0deg)}50%{transform:translate3d(var(--drift),51vh,0) rotate(110deg)}100%{transform:translate3d(0,calc(100vh + 40px),0) rotate(220deg)}}
+.festive-motion-toggle{position:absolute;z-index:5;bottom:12px;right:12px;width:38px;height:38px;border:1px solid #fff5;color:#fff8ea;background:#163f35dd;border-radius:50%;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 7px #0002}
+.festive-motion-toggle:hover{background:#102e27}
+.festive-motion-toggle svg{width:17px;height:17px}
+.festive-motion-toggle .play-icon{display:none}
+html[data-festive-motion="paused"] .festive-motion-toggle .pause-icon{display:none}
+html[data-festive-motion="paused"] .festive-motion-toggle .play-icon{display:block}
+html[data-festive-motion="paused"] .snow-flake,html[data-festive-motion="paused"] .holiday-decoration *{animation-play-state:paused!important}
+html[data-festive-motion="paused"] .holiday-snow,html[data-festive-motion="paused"] .santa-track{visibility:hidden}
+@media(max-width:850px){.holiday-bells{width:120px}.holiday-hero .hero-message{padding-top:92px}.santa-track{--sleigh-width:245px}}
+@media(max-width:560px){.holiday-bells{width:92px}.bells-left{left:5px}.bells-right{right:5px}.holiday-hero .hero-message{padding-top:76px}.holiday-kicker{padding:0 8px}.santa-track{--sleigh-width:202px;--flight-low:76%;--flight-high:9%}.festive-motion-toggle{width:34px;height:34px;bottom:8px;right:8px}}
+@media(prefers-reduced-motion:reduce){
+ html:not([data-festive-motion="playing"]) .holiday-snow,html:not([data-festive-motion="playing"]) .santa-track{display:none}
+ html:not([data-festive-motion="playing"]) .holiday-decoration *{animation:none!important}
+}
+/* Keep the primary shopping button visibly above the traveling illustration. */
+.holiday-hero .hero-message{z-index:auto}
+.holiday-hero .hero-message .btn{position:relative;z-index:4}
+@media(min-width:851px){.holiday-hero .hero-photo{max-height:none;height:100%}}

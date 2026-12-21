@@ -9,7 +9,7 @@ This build extends the Phase 1 + Phase 2 static storefront.
 - Recently viewed products
 - Quick Add to Cart
 - WhatsApp checkout
-- ₹99 shipping below ₹499; free shipping at/above ₹499
+- ₹99 shipping below ₹799; free shipping at/above ₹799
 - Prepaid orders only
 
 ## Personalization
@@ -79,8 +79,8 @@ The main product image container now has a fixed aspect ratio and no longer stre
 - Preparation: approximately 24 hours
 - Normal delivery: approximately 5–6 days across India
 - Delhi NCR same-day delivery: applicable Porter charge paid by customer
-- Free shipping: ₹499+
-- Shipping below ₹499: ₹99
+- Free shipping: ₹799+
+- Shipping below ₹799: ₹99
 - COD: not available
 - Prepaid: UPI, online payment and credit/debit card
 

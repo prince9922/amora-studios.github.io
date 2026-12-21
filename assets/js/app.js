@@ -1,3 +1,5 @@
+const FREE_SHIPPING_MINIMUM = 799;
+const STANDARD_SHIPPING_FEE = 99;
 document.addEventListener("DOMContentLoaded", () => {
   renderHeader();
   renderFooter();
@@ -13,63 +15,40 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function renderHeader() {
-  const productItems = AMORA.categories.map(c =>
-    `<a href="category.html?category=${encodeURIComponent(c.slug)}">${c.name}</a>`
-  ).join("");
-
-  const eventItems = (AMORA.eventCategories || []).map(c =>
-    `<a href="category.html?event=${encodeURIComponent(c.slug)}">${c.name}</a>`
-  ).join("");
-
+  const products = AMORA.categories.map(c=>`<a href="category.html?category=${encodeURIComponent(c.slug)}">${c.name === 'Tshirts' ? 'T-shirts' : c.name}</a>`).join("");
+  const events = AMORA.eventCategories.map(c=>`<a href="category.html?event=${encodeURIComponent(c.slug)}">${c.name}</a>`).join("");
   document.getElementById("siteHeader").innerHTML = `
-    <div class="announcement">
-      <div class="announcement-track">
-        <span>✨ For placing your order, WhatsApp us at +91 80046 66834</span>
-        <b>•</b>
-        <span>Customise your favourite gifts with Amora Studios</span>
-        <b>•</b>
-        <span>✨ For placing your order, WhatsApp us at +91 80046 66834</span>
-        <b>•</b>
-        <span>Customise your favourite gifts with Amora Studios</span>
+    <div class="announcement">Christmas &amp; New Year special <span aria-hidden="true">✦</span> Free shipping on orders ${money(FREE_SHIPPING_MINIMUM)}+</div>
+    <header class="site-header"><div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Amora Studios home"><span class="brand-name">Amora</span><span class="brand-studios">STUDIOS</span></a>
+      <form class="header-search" action="search.html" method="get" role="search">
+        <button type="submit" aria-label="Search">⌕</button><input name="q" type="search" placeholder="Search for a gift" aria-label="Search for a gift">
+        <button type="button" id="voiceSearch" aria-label="Voice search" title="Voice search">♩<span class="mic-shape"></span></button>
+      </form>
+      <div class="header-icons">
+        <details class="support-menu"><summary>Support ⌄</summary><div><a href="https://wa.me/918004666834" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:support@amorastudios.in">Email</a><a href="contact.html">Contact us</a></div></details>
+        <a href="wishlist.html" aria-label="Wishlist">♡</a><a href="cart.html" aria-label="Cart">🛒</a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode">☾</button>
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
       </div>
-    </div>
-
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="brand" href="index.html" aria-label="Amora Studios home">
-          <span class="brand-name">AMORA</span>
-          <span class="brand-studios">STUDIOS ♡</span>
-        </a>
-
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Open menu">☰</button>
-
-        <nav class="main-nav" id="mainNav">
-          <a class="${document.body.dataset.page === "home" ? "active" : ""}" href="index.html">Home</a>
-
-          <div class="nav-dropdown">
-            <a href="category.html?category=Mugs">Products <span>⌄</span></a>
-            <div class="dropdown-menu">${productItems}</div>
-          </div>
-
-          <a href="coming-soon.html">Combo</a>
-
-          <div class="nav-dropdown">
-            <a href="category.html?event=Birthday">Events <span>⌄</span></a>
-            <div class="dropdown-menu category-menu">${eventItems}</div>
-          </div>
-
-          <a href="about.html">About Us</a>
-        </nav>
-
-        <div class="header-icons">
-          <a href="category.html?category=Mugs" aria-label="Search">⌕</a>
-          <a href="#" aria-label="Wishlist">♡</a>
-          <a href="#" aria-label="Cart">🛒</a>
-          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">☾</button>
-        </div>
-      </div>
-    </header>
-  `;
+      <nav class="main-nav" id="mainNav">
+        <a href="category.html?category=All">Shop All</a>
+        <div class="nav-dropdown"><a href="category.html?category=Mugs">Products ⌄</a><div class="dropdown-menu">${products}</div></div>
+        <div class="nav-dropdown"><a href="category.html?event=Birthday">By Occasion ⌄</a><div class="dropdown-menu category-menu">${events}</div></div>
+        <a href="gift-finder.html">By Recipient</a><a href="coming-soon.html">Gift Combos</a><a href="reviews.html">Reviews</a><a href="about.html">About Us</a>
+      </nav>
+    </div></header>`;
+  const voice = document.getElementById("voiceSearch");
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) { voice.disabled=true; voice.title="Voice search is not supported in this browser"; }
+  else voice.addEventListener("click",()=>{
+    try {
+      const recognition = new Recognition(); recognition.lang="en-IN";
+      recognition.onresult=e=>{ const form=voice.closest("form"); form.elements.q.value=e.results[0][0].transcript; form.requestSubmit(); };
+      recognition.onerror=()=>showToast("Voice search unavailable. Please type your search.");
+      recognition.start();
+    } catch (_) { showToast("Voice search unavailable. Please type your search."); }
+  });
 }
 
 function renderFooter() {
@@ -89,6 +68,7 @@ function renderFooter() {
           <a href="category.html?category=Mugs">Shop</a>
           <a href="category.html?event=Birthday">Events</a>
           <a href="about.html">About Us</a>
+          <a href="reviews.html">Customer Reviews</a>
           <a href="contact.html">Contact Us</a>
         </div>
 
@@ -117,7 +97,7 @@ function initMobileMenu() {
   const nav = document.getElementById("mainNav");
   if (!toggle || !nav) return;
 
-  toggle.addEventListener("click", () => nav.classList.toggle("open"));
+  toggle.addEventListener("click", () => { const open=nav.classList.toggle("open"); toggle.setAttribute("aria-expanded",String(open)); });
 
   nav.querySelectorAll(".nav-dropdown > a").forEach(link => {
     link.addEventListener("click", e => {
@@ -130,34 +110,19 @@ function initMobileMenu() {
 }
 
 function initHome() {
-  initHeroSlider();
-
-  const wrapper = document.getElementById("homeCategories");
-  const categories = AMORA.categories;
-
-  wrapper.innerHTML = categories.map(category => {
-    const items = AMORA.products
-      .filter(p => p.category === category.name)
-      .slice(0, 4);
-
-    return `
-      <section class="home-category-section" id="${category.slug}">
-        <div class="section-title-row">
-          <div>
-            <span class="eyebrow">${category.name.toUpperCase()}</span>
-            <h2>${category.name}</h2>
-          </div>
-          <a class="view-more" href="category.html?category=${encodeURIComponent(category.slug)}">More ${category.name} →</a>
-        </div>
-
-        <div class="home-product-grid">
-          ${items.map(productCard).join("")}
-        </div>
-      </section>
-    `;
+  const wrap = document.getElementById("homeCategories");
+  const order = ["Mugs","Frames","Cushions","Magnets","Keyrings","Bottles","Tshirts"];
+  const picks = [3,521,13,25].map(findProduct).filter(Boolean);
+  const categoryImages = order.map(name=>{
+    const product = picks.find(p=>p.category===name) || AMORA.products.find(p=>p.category===name);
+    return `<a class="category-circle" href="category.html?category=${encodeURIComponent(name)}"><span><img src="${product.image}" alt="" loading="lazy"></span><strong>${name==="Tshirts"?"T-shirts":name==="Keyrings"?"Keychains":name}</strong></a>`;
   }).join("");
-
-  renderHomeEvents();
+  wrap.innerHTML = `
+    <section class="category-showcase"><h2 class="center-heading">Shop by category</h2><div class="category-circles">${categoryImages}</div></section>
+    <section class="featured-selection"><div class="section-title-row"><h2>Festive favourites</h2><a href="category.html?category=All" class="view-more">View all →</a></div><div class="home-product-grid">${picks.map(productCard).join("")}</div></section>
+    <section class="budget-section"><h2 class="center-heading">Shop by budget</h2><div class="budget-links"><a href="category.html?category=All&budget=300">Under ₹300</a><a href="category.html?category=All&budget=500">Up to ₹500</a><a href="category.html?category=All&budget=501">Above ₹500</a></div></section>
+    <section class="occasion-section"><div class="section-title-row"><h2>Gifts for every occasion</h2><a class="view-more" href="gift-finder.html">Find a gift →</a></div><div class="event-chip-grid">${AMORA.eventCategories.map(e=>`<a class="event-chip" href="category.html?event=${encodeURIComponent(e.slug)}"><span>${eventIcon(e.name)}</span><strong>${e.name}</strong><small>${getEventProducts(e.name).length} gifts</small></a>`).join("")}</div></section>
+    <section class="home-review-section" id="homeReviews">${storeReviewContent(false)}</section>`;
   renderRecentlyViewed("home");
 }
 
@@ -264,8 +229,7 @@ function productCard(p) {
         <span class="product-category">${p.category}</span>
         <h3><a href="product.html?id=${p.id}">${p.title}</a></h3>
         <div class="price">₹${p.price.toLocaleString("en-IN")} ${mrp}</div>
-        <div class="product-card-rating">${ratingSummary(p)} <a href="product.html?id=${p.id}#reviews">(${getProductReviews(p).length})</a></div>
-        <div class="card-actions"><button class="small-link js-add-cart" data-id="${p.id}">Add to Cart</button><a class="small-link" href="product.html?id=${p.id}">View →</a></div>
+            <div class="card-actions"><button class="small-link js-add-cart" data-id="${p.id}">Add to Cart</button><a class="small-link" href="product.html?id=${p.id}">View →</a></div>
       </div>
     </article>
   `;
@@ -287,7 +251,7 @@ function initCategory() {
 
   const products = isEvent
     ? getEventProducts(eventName)
-    : AMORA.products.filter(p => p.category.toLowerCase() === requestedCategory.toLowerCase());
+    : requestedCategory.toLowerCase() === "all" ? AMORA.products : AMORA.products.filter(p => p.category.toLowerCase() === requestedCategory.toLowerCase());
 
   const displayName = isEvent ? eventName : requestedCategory;
 
@@ -301,7 +265,7 @@ function initCategory() {
   const pills = document.getElementById("categoryPills");
   const pillItems = isEvent
     ? (AMORA.eventCategories || [])
-    : AMORA.categories;
+    : [{name:"All",slug:"All"},...AMORA.categories];
 
   pills.innerHTML = pillItems.map(c => {
     const active = c.name.toLowerCase() === displayName.toLowerCase();
@@ -324,6 +288,7 @@ function initCategory() {
     if (sort.value === "low") list.sort((a,b) => a.price - b.price);
     if (sort.value === "high") list.sort((a,b) => b.price - a.price);
     render(list);
+    applyCategoryClientFilter();
   }
 
   sort.addEventListener("change", sortAndRender);
@@ -428,7 +393,7 @@ function wishlistCount() { return getWishlist().length; }
 function updateStoreBadges() {
   const cartLink = document.querySelector('[aria-label="Cart"]');
   const wishLink = document.querySelector('[aria-label="Wishlist"]');
-  if (cartLink) cartLink.innerHTML = `🛒<b class="icon-badge">${cartCount()}</b>`;
+  if (cartLink) cartLink.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 7h14l2 14H3L5 7Z"/><path d="M9 8V5a3 3 0 0 1 6 0v3"/></svg><b class="icon-badge">${cartCount()}</b>`;
   if (wishLink) wishLink.innerHTML = `♡<b class="icon-badge">${wishlistCount()}</b>`;
 }
 function addToCart(id, customization = {}) {
@@ -487,104 +452,26 @@ function toggleTheme() {
   updateThemeToggle();
 }
 
-const AMORA_REVIEW_PROFILES = [
-  {name:"Aarav Sharma", location:"Noida, Uttar Pradesh", gender:"m"},
-  {name:"Meera Kapoor", location:"Delhi, Delhi", gender:"f"},
-  {name:"Rohan Verma", location:"Ghaziabad, Uttar Pradesh", gender:"m"},
-  {name:"Nisha Patel", location:"Ahmedabad, Gujarat", gender:"f"},
-  {name:"Aditya Singh", location:"Lucknow, Uttar Pradesh", gender:"m"},
-  {name:"Priya Nair", location:"Bengaluru, Karnataka", gender:"f"},
-  {name:"Kunal Mehta", location:"Jaipur, Rajasthan", gender:"m"},
-  {name:"Sneha Das", location:"Kolkata, West Bengal", gender:"f"},
-  {name:"Vikram Joshi", location:"Pune, Maharashtra", gender:"m"},
-  {name:"Ananya Gupta", location:"Gurugram, Haryana", gender:"f"},
-  {name:"Rahul Malhotra", location:"Mumbai, Maharashtra", gender:"m"},
-  {name:"Ishita Roy", location:"Patna, Bihar", gender:"f"}
+const AMORA_GOOGLE_REVIEWS = [
+ {name:"Neelakshi",rating:5,text:"photo frame is honestly sooo beautiful! 🥹💗 Everything looks so perfectly arranged, the pictures, the design and the overall aesthetic are just amazing. You can clearly see the effort and creativity behind it. I absolutely loved it! Thank you so much for making it this beautiful. ✨🫶🏻 Highly recommended! 🩷",reply:"Thank you for your valuable feedback 😊"},
+ {name:"Nandani Kumari",rating:5,text:"Amazing work! Every little detail is perfect.",reply:"Thank you so much 😊"},
+ {name:"Ekta Mishra",rating:5,text:"Had a wonderful experience with Aroma Studio! I ordered customised frames, cups and cushions as gifts, and everything was delivered on time. The quality and finishing were amazing, and everyone absolutely loved the gifts. Thank you for making our special occasions even more memorable. Highly recommended! 🩷"},
+ {name:"Santosh Kumar",rating:5,text:"Great product as expected..very nice and thanks",reply:"Thank you for your valuable feedback 😊"},
+ {name:"Pearl Kapila",rating:5,text:"Amazing service",reply:"Thank you for your valuable feedback 😊"},
+ {name:"Nishvanth Nishu",rating:5,text:"I bought a photo frame and customized keychains from this Amora studio , and I am very happy. Good quality, good product, and good service—everything was delivered on time. I strongly recommend them and will definitely order again!"}
 ];
-
-function reviewTopic(product) {
-  const t = `${product.title} ${product.category} ${product.occasion || ""}`.toLowerCase();
-  if (t.includes("mug")) return [
-    "The print came out really clear and the mug looks exactly like the preview. It was packed well too.",
-    "Ordered this as a gift and the photo quality was lovely. Delivery was smooth and on time.",
-    "Nice product for the price. The personalization looked good and it arrived safely.",
-    "Good mug and quick delivery."
-  ];
-  if (t.includes("frame")) return [
-    "The frame looks beautiful in person. The photo was sharp and the finish was neat. Delivery was smooth.",
-    "Loved the way my memory photo came out. Packaging was secure and the order reached me without any issue.",
-    "The frame is good and feels gift-worthy. Received it on time.",
-    "Nice print. Delivery was fine."
-  ];
-  if (t.includes("bottle")) return [
-    "The personalized bottle turned out better than expected. The photo print is clear and delivery was hassle-free.",
-    "Bought it for my husband and he loved it. Good finish, secure packing and smooth delivery.",
-    "Useful gift and the customization looks neat. Reached me on time.",
-    "Good quality and fast delivery."
-  ];
-  if (t.includes("cushion")) return [
-    "The cushion is soft and the photo print looks really nice. It was packed properly and delivery was smooth.",
-    "Very cute personalized gift. The colours came out nicely and it arrived safely.",
-    "Good quality for gifting. Delivery was on time.",
-    "Soft cushion, nice print."
-  ];
-  if (t.includes("key") || t.includes("magnet")) return [
-    "Small but really nice keepsake. The photo was clear and the parcel arrived safely with smooth delivery.",
-    "Perfect little personalized gift. Print quality was good and it reached me on time.",
-    "Good finishing and decent print. Delivery was quick.",
-    "Cute product and smooth delivery."
-  ];
-  return [
-    "The personalization came out really well and the product looked just like I expected. Delivery was smooth too.",
-    "A lovely gift and the photo quality was good. Packaging was secure and the order arrived on time.",
-    "Good product for gifting. The customization looked neat and delivery was hassle-free.",
-    "Nice personalized gift. Arrived safely."
-  ];
+const GOOGLE_MAPS_URL="https://www.google.com/maps/search/?api=1&query=Amora+Studios+Ghaziabad";
+function stars(rating) {return `<span class="stars" aria-label="${rating} out of 5 stars">${"★".repeat(rating)}${"☆".repeat(5-rating)}</span>`;}
+function storeReviewContent(full=false) {
+  const count=AMORA_GOOGLE_REVIEWS.length, average=AMORA_GOOGLE_REVIEWS.reduce((sum,r)=>sum+r.rating,0)/count;
+  return `<div class="review-intro"><h2>${full?"Customer experiences":"Loved by our customers"}</h2><p>${stars(Math.round(average))} <strong>${average.toFixed(1)} / 5</strong> · ${count} shared Google reviews</p></div>
+  <div class="store-review-grid">${AMORA_GOOGLE_REVIEWS.map(r=>`<article class="review-card genuine-review"><div class="review-person"><span class="review-avatar">${r.name[0]}</span><div><strong>${escapeHtml(r.name)}</strong><small>Google review</small></div><span class="google-word" aria-label="Google">G</span></div><div class="review-stars">${stars(r.rating)}</div><p>${escapeHtml(r.text)}</p>${full&&r.reply?`<div class="owner-reply"><strong>Amora Studios (Owner)</strong><p>${escapeHtml(r.reply)}</p></div>`:""}</article>`).join("")}</div>
+  <div class="review-actions">${full?"":'<a class="btn btn-dark" href="reviews.html">Read all reviews →</a>'}<a class="view-more" href="${GOOGLE_MAPS_URL}" target="_blank" rel="noopener">Find us on Google Maps ↗</a></div>`;
 }
-function getProductReviews(product) {
-  const profiles = AMORA_REVIEW_PROFILES;
-  const texts = reviewTopic(product);
-  const seed = Number(product.id) || 1;
-  const count = 4;
-  return Array.from({length: count}, (_, i) => {
-    const profile = profiles[(seed + i * 3) % profiles.length];
-    const ratingPatterns = [[5,4,5,3],[5,5,4,3],[4,5,3,5],[5,4,3,5]];
-    const ratings = ratingPatterns[seed % ratingPatterns.length];
-    return { ...profile, rating: ratings[i], text: texts[i] };
-  });
-}
-function averageRating(product) {
-  const reviews = getProductReviews(product);
-  return (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1);
-}
-function stars(rating) {
-  return `<span class="stars" aria-label="${rating} out of 5 stars">${"★".repeat(rating)}${"☆".repeat(5-rating)}</span>`;
-}
-function ratingSummary(product) {
-  return `<span class="rating-inline">${stars(Math.round(Number(averageRating(product))))} <b>${averageRating(product)}</b></span>`;
-}
-
 function renderProductMediaInfo(product) {
-  const root = document.getElementById("productMediaInfo");
-  if (!root) return;
-  const rating = averageRating(product);
-  root.innerHTML = `
-    <div class="product-media-trust">
-      <div class="product-media-rating">
-        <div>
-          <span class="eyebrow">CUSTOMER RATING</span>
-          <div class="media-rating-line"><strong>${rating}</strong>${stars(Math.round(Number(rating)))}<span>${getProductReviews(product).length} feedback entries</span></div>
-        </div>
-        <a href="#reviews" class="media-rating-link">Read feedback ↓</a>
-      </div>
-      <div class="media-trust-grid">
-        <div><strong>24 hrs</strong><span>Preparation</span></div>
-        <div><strong>5–6 days</strong><span>Normal delivery</span></div>
-        <div><strong>All India</strong><span>Delivery available</span></div>
-      </div>
-    </div>`;
+  const root = document.getElementById("productMediaInfo"); if (!root) return;
+  root.innerHTML = `<div class="product-media-trust"><div class="media-trust-grid"><div><strong>24 hrs</strong><span>Preparation</span></div><div><strong>5–6 days</strong><span>Normal delivery</span></div><div><strong>All India</strong><span>Delivery available</span></div></div></div>`;
 }
-
 function renderProductMediaShelf(product) {
   const media = document.getElementById("productMediaInfo");
   if (!media) return;
@@ -609,27 +496,12 @@ function renderProductMediaShelf(product) {
 }
 
 function renderProductReviews(product) {
-  const info = document.querySelector(".product-information");
-  if (!info || document.getElementById("reviews")) return;
-  const reviews = getProductReviews(product);
-  const section = document.createElement("section");
-  section.id = "reviews";
-  section.className = "reviews-section";
-  section.innerHTML = `
-    <div class="reviews-header">
-      <div><span class="eyebrow">CUSTOMER FEEDBACK</span><h2>What customers say</h2></div>
-      <div class="reviews-summary"><strong>${averageRating(product)}</strong>${stars(Math.round(Number(averageRating(product))))}<span>${reviews.length} customer feedback entries</span></div>
-    </div>
-    <p class="review-demo-note">Customer feedback preview. Replace these entries with verified customer reviews when the review backend is enabled.</p>
-    <div class="reviews-grid">${reviews.map(r => `
-      <article class="review-card">
-        <div class="review-top"><div>${stars(r.rating)}</div><span>${r.rating}/5</span></div>
-        <p>${escapeHtml(r.text)}</p>
-        <strong>${escapeHtml(r.name)}</strong>
-        <small>${escapeHtml(r.location)}</small>
-      </article>`).join("")}</div>`;
-  info.appendChild(section);
+  const main=document.querySelector(".product-main"); if(!main) return;
+  const section=document.createElement("section");section.id="reviews";section.className="product-store-reviews reviews-section";
+  section.innerHTML='<p class="review-context">Feedback about Amora Studios from Google Maps.</p>'+storeReviewContent(false);
+  main.appendChild(section);
 }
+
 function renderRecentlyViewed(context, currentId) {
   const ids = getRecent();
   if (context === "product" && currentId) {
@@ -657,7 +529,7 @@ function enhanceHeader() {
   if (search) { search.href = "search.html"; search.title = "Search"; }
   if (wish) { wish.href = "wishlist.html"; }
   if (cart) { cart.href = "cart.html"; }
-  if (!document.querySelector(".header-gift-link")) {
+  if (!document.querySelector(".header-search") && !document.querySelector(".header-gift-link")) {
     const a = document.createElement("a"); a.className = "header-gift-link"; a.href = "gift-finder.html"; a.textContent = "Gift Finder";
     document.querySelector(".main-nav")?.appendChild(a);
   }
@@ -681,6 +553,9 @@ function initCategoryFilters() {
   toolbar.insertBefore(filter, toolbar.querySelector("select")); toolbar.appendChild(panel);
   filter.addEventListener("click", () => panel.classList.toggle("open"));
   panel.addEventListener("change", () => applyCategoryClientFilter());
+  const budget=new URLSearchParams(location.search).get("budget");
+  [...panel.querySelectorAll("input[name=priceFilter]")].forEach(input=>{if(input.value===budget)input.checked=true;});
+  applyCategoryClientFilter();
 }
 function applyCategoryClientFilter() {
   const grid = document.getElementById("categoryGrid"); if (!grid) return;
@@ -702,8 +577,8 @@ function initCartPage() {
   const cart = getCart();
   if (!cart.length) { root.innerHTML = `<div class="empty-state commerce-empty"><h2>Your cart is empty</h2><p>Find something personal for someone special.</p><a class="btn btn-dark" href="category.html?category=Mugs">Start Shopping →</a></div>`; return; }
   const subtotal = cart.reduce((s,i) => { const p=findProduct(i.id); return s + (p ? p.price*i.qty : 0); }, 0);
-  const shipping = subtotal >= 499 ? 0 : 99; const total = subtotal + shipping;
-  root.innerHTML = `<div class="cart-layout"><div class="cart-items"><h2>Your Items</h2>${cart.map(cartRow).join("")}</div><aside class="summary-card"><h2>Order Summary</h2><div class="summary-line"><span>Subtotal</span><b>${money(subtotal)}</b></div><div class="summary-line"><span>Shipping</span><b>${shipping ? money(shipping) : "FREE"}</b></div><div class="summary-total"><span>Total</span><b>${money(total)}</b></div><div class="checkout-form"><label>Name<input id="orderName" placeholder="Your name"></label><label>Mobile<input id="orderMobile" inputmode="tel" placeholder="10-digit mobile"></label><label>Pincode<input id="orderPincode" inputmode="numeric" placeholder="Pincode"></label><label>Address<textarea id="orderAddress" rows="3" placeholder="Delivery address"></textarea></label></div><button id="whatsappCheckout" class="btn btn-dark full-btn">Place Order on WhatsApp →</button><p class="summary-note">Free shipping on orders above ₹499. Orders below ₹499 have ₹99 shipping. Prepaid orders only. Personalization photos can be attached in WhatsApp after opening the chat.</p></aside></div>`;
+  const shipping = subtotal >= FREE_SHIPPING_MINIMUM ? 0 : STANDARD_SHIPPING_FEE; const total = subtotal + shipping;
+  root.innerHTML = `<div class="cart-layout"><div class="cart-items"><h2>Your Items</h2>${cart.map(cartRow).join("")}</div><aside class="summary-card"><h2>Order Summary</h2><div class="summary-line"><span>Subtotal</span><b>${money(subtotal)}</b></div><div class="summary-line"><span>Shipping</span><b>${shipping ? money(shipping) : "FREE"}</b></div><div class="summary-total"><span>Total</span><b>${money(total)}</b></div><div class="checkout-form"><label>Name<input id="orderName" placeholder="Your name"></label><label>Mobile<input id="orderMobile" inputmode="tel" placeholder="10-digit mobile"></label><label>Pincode<input id="orderPincode" inputmode="numeric" placeholder="Pincode"></label><label>Address<textarea id="orderAddress" rows="3" placeholder="Delivery address"></textarea></label></div><button id="whatsappCheckout" class="btn btn-dark full-btn">Place Order on WhatsApp →</button><p class="summary-note">Free shipping on orders ${money(FREE_SHIPPING_MINIMUM)} and above. Orders below ${money(FREE_SHIPPING_MINIMUM)} have ${money(STANDARD_SHIPPING_FEE)} shipping. Prepaid orders only. Personalization photos can be attached in WhatsApp after opening the chat.</p></aside></div>`;
   root.querySelectorAll(".qty-minus,.qty-plus,.remove-cart").forEach(b => b.addEventListener("click", () => changeCartItem(b.dataset.key, b.dataset.action)));
   document.getElementById("whatsappCheckout").addEventListener("click", () => checkoutWhatsApp(subtotal, shipping, total));
 }
@@ -857,7 +732,7 @@ function initAmoraChatbot() {
   const productResults=(products,title="Here are some options:")=>{
     const list=products.slice(0,4);
     if(!list.length) return `<p>I couldn't find an exact match in the current Amora catalogue. Try another occasion or budget.</p>`;
-    return `<p>${title}</p><div class="amora-chat-products">${list.map(p=>`<div class="amora-chat-product"><img src="${p.image}" alt=""><div><strong>${escapeHtml(p.title)}</strong><span>${money(p.price)} · ${averageRating(p)}★</span><div><a href="product.html?id=${p.id}">View</a><button class="chat-add-product" data-id="${p.id}">Add to cart</button></div></div></div>`).join("")}</div>`;
+    return `<p>${title}</p><div class="amora-chat-products">${list.map(p=>`<div class="amora-chat-product"><img src="${p.image}" alt=""><div><strong>${escapeHtml(p.title)}</strong><span>${money(p.price)}</span><div><a href="product.html?id=${p.id}">View</a><button class="chat-add-product" data-id="${p.id}">Add to cart</button></div></div></div>`).join("")}</div>`;
   };
 
   function detectBudget(q){
@@ -903,7 +778,7 @@ function initAmoraChatbot() {
     if(/^(hi|hello|hey|namaste|hii|helo)\b/.test(q) || q.length<4){
       html=`<p>Hi! 😊 I’m Amora Assistant. I can help you find personalized photo gifts, check delivery/shipping, explain customization, or add products to your cart.</p>`;
     } else if(/shipping|delivery charge|shipping charge|delivery fee|ship.*cost|delivery.*cost/.test(q)){
-      html=`<p>Shipping is <strong>FREE for orders ₹499 and above</strong>. For orders below ₹499, shipping is <strong>₹99</strong>.</p><p>Normal delivery is usually <strong>5–6 days across India</strong>. Same-day delivery is available in Delhi NCR with the applicable Porter charge paid by the customer.</p>`;
+      html=`<p>Shipping is <strong>FREE for orders ${money(FREE_SHIPPING_MINIMUM)} and above</strong>. For orders below ${money(FREE_SHIPPING_MINIMUM)}, shipping is <strong>${money(STANDARD_SHIPPING_FEE)}</strong>.</p><p>Normal delivery is usually <strong>5–6 days across India</strong>. Same-day delivery is available in Delhi NCR with the applicable Porter charge paid by the customer.</p>`;
     } else if(/how long|delivery time|kab.*deliver|kitne din|days.*delivery|same day/.test(q)){
       html=`<p>Normal delivery: <strong>5–6 days across India</strong>. Personalized orders need <strong>24 hours preparation</strong>.</p><p>Delhi NCR customers can request same-day delivery; the applicable Porter charge is payable by the customer.</p>`;
     } else if(/cod|cash on delivery|cash.*delivery/.test(q)){
@@ -963,6 +838,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initFinder();
   initProductEnhancements();
   initAmoraChatbot();
+  const reviewPage=document.getElementById("allReviews"); if(reviewPage)reviewPage.innerHTML=storeReviewContent(true);
   enhanceCards();
   document.addEventListener("click", e=>{const cart=e.target.closest(".js-add-cart"), wish=e.target.closest(".js-wishlist"); if(cart){e.preventDefault();addToCart(cart.dataset.id);} if(wish){e.preventDefault();toggleWishlist(wish.dataset.id);}});
   setTimeout(()=>{enhanceCards();applyCategoryClientFilter();},50);
